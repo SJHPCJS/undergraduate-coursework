@@ -16,12 +16,14 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           while read -r source dest expected; do
             git fetch --no-tags --depth=1 "https://github.com/SJHPCJS/$source.git" main
+            commit=$(git rev-parse FETCH_HEAD)
+            echo "Source $source: expected commit $expected, fetched $commit"
+            test "$commit" = "$expected"
             actual=$(git rev-parse 'FETCH_HEAD^{tree}')
-            test "$actual" = "$expected"
             git read-tree --prefix="$dest/" "$actual"
             tree=$(git write-tree)
-            test "$(git rev-parse "$tree:$dest")" = "$expected"
-            echo "Verified $source -> $dest ($expected)"
+            test "$(git rev-parse "$tree:$dest")" = "$actual"
+            echo "Verified $source -> $dest (tree $actual)"
           done <<'SOURCES'
           -Interactive-Sketch-with-Processing- processing/interactive-sketch 7e74920905d214d9a9f0c4d8041d4f32230cc6c8
           The-Game-of-Scribble java/game-of-scribble 4ea4921571295fd075ce173f3f669e36b5fe54ee
